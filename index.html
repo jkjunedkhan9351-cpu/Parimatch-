@@ -29,12 +29,12 @@
         #pm-preloader {
             position: fixed;
             inset: 0;
-            background: radial-gradient(circle at center, #171924 0%, #07080b 100%);
+            background: radial-gradient(circle at center, #181a26 0%, #07080b 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 16px;
             z-index: 999999;
             transition: opacity 0.45s ease, visibility 0.45s ease;
         }
@@ -45,33 +45,60 @@
             pointer-events: none;
         }
 
-        .pm-loader-ring {
+        .pm-loader-stage {
             position: relative;
-            width: 112px;
-            height: 112px;
+            width: 148px;
+            height: 148px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pm-loader-ring {
+            position: absolute;
+            inset: 0;
             border-radius: 50%;
             border: 4px solid rgba(255, 222, 0, 0.14);
             border-top-color: var(--pm-yellow);
             border-right-color: var(--pm-yellow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             animation: pmSpin 0.95s linear infinite;
         }
 
-        .pm-loader-inner {
-            animation: pmCounterSpin 0.95s linear infinite;
-            font-weight: 900;
-            font-size: 13px;
-            letter-spacing: 1.4px;
+        .pm-loader-logo-wrap {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(11, 12, 16, 0.9);
+            border: 1px solid rgba(255, 222, 0, 0.35);
+            box-shadow: 0 0 24px rgba(255, 222, 0, 0.18);
+            animation: pmPulse 1.4s ease-in-out infinite;
+        }
+
+        .pm-loader-slash {
             color: var(--pm-yellow);
+            font-size: 18px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .pm-loader-word {
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 1px;
             text-transform: uppercase;
         }
 
         .pm-loader-caption {
             font-size: 12px;
             color: var(--pm-muted);
-            letter-spacing: 0.8px;
+            letter-spacing: 0.9px;
             text-transform: uppercase;
         }
 
@@ -80,15 +107,15 @@
             100% { transform: rotate(360deg); }
         }
 
-        @keyframes pmCounterSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(-360deg); }
+        @keyframes pmPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
         }
 
         /* --- MAIN LAYOUT --- */
         body {
             background-color: var(--pm-bg);
-            background-image: radial-gradient(circle at top, rgba(255, 222, 0, 0.07), transparent 55%);
+            background-image: radial-gradient(circle at top, rgba(255, 222, 0, 0.08), transparent 55%);
             color: var(--pm-text);
             display: flex;
             flex-direction: column;
@@ -120,25 +147,28 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #101218;
-            border: 1.5px solid rgba(255, 222, 0, 0.35);
-            padding: 8px 16px;
-            border-radius: 10px;
+            background: #0e1017;
+            border: 1.5px solid rgba(255, 222, 0, 0.42);
+            padding: 9px 16px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
         }
 
         .pm-slash {
             color: var(--pm-yellow);
-            font-size: 22px;
+            font-size: 24px;
             font-weight: 900;
-            transform: skewX(-16deg);
+            font-style: italic;
+            letter-spacing: -3px;
             line-height: 1;
+            margin-right: 2px;
         }
 
         .pm-brand-name {
             color: #ffffff;
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 900;
-            letter-spacing: 1.6px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
         }
 
@@ -147,7 +177,7 @@
             color: #0b0c10;
             font-size: 10px;
             font-weight: 900;
-            padding: 2px 6px;
+            padding: 3px 6px;
             border-radius: 4px;
             letter-spacing: 0.6px;
             text-transform: uppercase;
@@ -450,10 +480,16 @@
 </head>
 <body>
 
-    <!-- Preloader -->
+    <!-- Preloader with Parimatch Mark -->
     <div id="pm-preloader">
-        <div class="pm-loader-ring">
-            <div class="pm-loader-inner">PM</div>
+        <div class="pm-loader-stage">
+            <div class="pm-loader-ring"></div>
+            <div class="pm-loader-logo-wrap">
+                <!-- OPTIONAL IMAGE LOGO: Agar image file ho toh neeche wali line uncomment karein -->
+                <!-- <img src="parimatch-logo.png" alt="Parimatch" style="height:26px;width:auto;display:block;"> -->
+                <span class="pm-loader-slash">//</span>
+                <span class="pm-loader-word">Parimatch</span>
+            </div>
         </div>
         <div class="pm-loader-caption">Parimatch Support Loading...</div>
     </div>
@@ -462,6 +498,8 @@
     <div class="form-card">
         <div class="brand-header">
             <div class="pm-logo-mark">
+                <!-- OPTIONAL IMAGE LOGO: Agar image file ho toh neeche wali line uncomment karein -->
+                <!-- <img src="parimatch-logo.png" alt="Parimatch" style="height:30px;width:auto;display:block;"> -->
                 <span class="pm-slash">//</span>
                 <span class="pm-brand-name">Parimatch</span>
                 <span class="pm-brand-tag">Support</span>
