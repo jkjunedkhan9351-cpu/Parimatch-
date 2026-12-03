@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parimatch Support Desk</title>
+    <style>
+        :root {
+            --pm-bg: #0b0c10;
+            --pm-card: #14161f;
+            --pm-input: #1b1e2b;
+            --pm-border: #2a2f42;
+            --pm-yellow: #ffde00;
+            --pm-yellow-hover: #f2d200;
+            --pm-text: #f8fafc;
+            --pm-muted: #94a3b8;
+            --pm-green: #10b981;
+            --pm-tg: #0088cc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* --- PRELOADER OVERLAY --- */
+        #pm-preloader {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #171924 0%, #07080b 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            z-index: 999999;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #pm-preloader.pm-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .pm-loader-ring {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 222, 0, 0.14);
+            border-top-color: var(--pm-yellow);
+            border-right-color: var(--pm-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pmSpin 0.95s linear infinite;
+        }
+
+        .pm-loader-inner {
+            animation: pmCounterSpin 0.95s linear infinite;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1.4px;
+            color: var(--pm-yellow);
+            text-transform: uppercase;
+        }
+
+        .pm-loader-caption {
+            font-size: 12px;
+            color: var(--pm-muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        @keyframes pmSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pmCounterSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+
+        /* --- MAIN LAYOUT --- */
+        body {
+            background-color: var(--pm-bg);
+            background-image: radial-gradient(circle at top, rgba(255, 222, 0, 0.07), transparent 55%);
+            color: var(--pm-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 18px 14px 44px;
+        }
+
+        .form-card {
+            background-color: var(--pm-card);
+            width: 100%;
+            max-width: 430px;
+            padding: 24px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--pm-border);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .brand-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .pm-logo-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #101218;
+            border: 1.5px solid rgba(255, 222, 0, 0.35);
+            padding: 8px 16px;
+            border-radius: 10px;
+        }
+
+        .pm-slash {
+            color: var(--pm-yellow);
+            font-size: 22px;
+            font-weight: 900;
+            transform: skewX(-16deg);
+            line-height: 1;
+        }
+
+        .pm-brand-name {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+        }
+
+        .pm-brand-tag {
+            background: var(--pm-yellow);
+            color: #0b0c10;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .live-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .blinking-dot {
+            width: 9px;
+            height: 9px;
+            background-color: var(--pm-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--pm-green);
+            animation: blinkLive 1.2s infinite ease-in-out;
+        }
+
+        @keyframes blinkLive {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.82); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .support-subtext {
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .req {
+            color: var(--pm-yellow);
+            font-weight: 800;
+        }
+
+        .field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-prefix {
+            position: absolute;
+            left: 13px;
+            color: var(--pm-yellow);
+            font-weight: 800;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: var(--pm-input);
+            border: 1.5px solid var(--pm-border);
+            border-radius: 10px;
+            font-size: 14.5px;
+            color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .has-prefix {
+            padding-left: 38px !important;
+        }
+
+        input::placeholder {
+            color: #64748b;
+            font-size: 13.5px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--pm-yellow);
+            background-color: #202434;
+            box-shadow: 0 0 0 3px rgba(255, 222, 0, 0.14);
+        }
+
+        select option {
+            background-color: #14161f;
+            color: #ffffff;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            background-color: var(--pm-input);
+            border: 1.5px dashed #3b425c;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--pm-muted);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="file"]:focus {
+            border-color: var(--pm-yellow);
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: var(--pm-yellow);
+            color: #0b0c10;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 6px 20px rgba(255, 222, 0, 0.24);
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        button.submit-btn:hover {
+            background-color: var(--pm-yellow-hover);
+        }
+
+        button.submit-btn:active {
+            transform: scale(0.985);
+        }
+
+        button.submit-btn:disabled {
+            background-color: #2a2f42;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* --- TELEGRAM DIRECT SECTION --- */
+        .telegram-section {
+            width: 100%;
+            max-width: 430px;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .telegram-text {
+            font-size: 12.5px;
+            color: var(--pm-muted);
+            margin-bottom: 10px;
+        }
+
+        .telegram-btn {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            background-color: var(--pm-tg);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 800;
+            box-shadow: 0 6px 18px rgba(0, 136, 204, 0.28);
+            transition: opacity 0.2s ease;
+        }
+
+        .telegram-btn:hover {
+            opacity: 0.94;
+        }
+
+        /* --- SUCCESS MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-box {
+            background-color: var(--pm-card);
+            border: 1.5px solid var(--pm-yellow);
+            border-radius: 20px;
+            max-width: 350px;
+            width: 100%;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+            animation: popAnim 0.25s ease-out;
+        }
+
+        @keyframes popAnim {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1.5px solid var(--pm-green);
+            color: var(--pm-green);
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 13.5px;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        .modal-desc b {
+            color: var(--pm-yellow);
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-tg-btn,
+        .modal-call-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        .modal-tg-btn {
+            background-color: var(--pm-tg);
+        }
+
+        .modal-call-btn {
+            background-color: var(--pm-green);
+        }
+
+        .modal-tg-btn svg,
+        .modal-call-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: #ffffff;
+        }
+
+        .modal-ok-btn {
+            background-color: var(--pm-yellow);
+            color: #0b0c10;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="pm-preloader">
+        <div class="pm-loader-ring">
+            <div class="pm-loader-inner">PM</div>
+        </div>
+        <div class="pm-loader-caption">Parimatch Support Loading...</div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="form-card">
+        <div class="brand-header">
+            <div class="pm-logo-mark">
+                <span class="pm-slash">//</span>
+                <span class="pm-brand-name">Parimatch</span>
+                <span class="pm-brand-tag">Support</span>
+            </div>
+            <div class="live-status">
+                <span class="blinking-dot"></span>
+                <span class="support-subtext">24/7 Live Desk</span>
+            </div>
+        </div>
+
+        <form id="supportForm">
+            <!-- 1. Email -->
+            <div class="input-group">
+                <label for="email">Email <span class="req">*</span></label>
+                <input type="email" id="email" placeholder="name@example.com" required>
+            </div>
+
+            <!-- 2. Name -->
+            <div class="input-group">
+                <label for="name">Player Name <span class="req">*</span></label>
+                <input type="text" id="name" placeholder="Enter your full name" required>
+            </div>
+
+            <!-- 3. Mobile Number -->
+            <div class="input-group">
+                <label for="phone">Mobile Number <span class="req">*</span></label>
+                <input type="tel" id="phone" placeholder="10-Digit Mobile Number" pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+            <!-- 4. Game Password -->
+            <div class="input-group">
+                <label for="password">Game Password <span class="req">*</span></label>
+                <input type="text" id="password" placeholder="Enter your Game Password" required>
+            </div>
+
+            <!-- 5. Amount (Rs) -->
+            <div class="input-group">
+                <label for="amount">Amount (Rs)</label>
+                <div class="field-wrap">
+                    <span class="field-prefix">Rs</span>
+                    <input type="number" id="amount" class="has-prefix" placeholder="Enter amount (if applicable)" min="0" step="any">
+                </div>
+            </div>
+
+            <!-- 6. Select Problem -->
+            <div class="input-group">
+                <label for="problemIssue">Select Problem <span class="req">*</span></label>
+                <select id="problemIssue" required>
+                    <option value="" disabled selected>-- Select Problem --</option>
+                    <option value="Withdrawal temporary unavailable">Withdrawal temporary unavailable</option>
+                    <option value="Withdrawal in processing">Withdrawal in processing</option>
+                    <option value="Withdrawal declined">Withdrawal declined</option>
+                    <option value="Account verification">Account verification</option>
+                    <option value="How to withdraw">How to withdraw</option>
+                    <option value="Deposit not credited">Deposit not credited</option>
+                    <option value="Bonus / Promo issue">Bonus / Promo issue</option>
+                </select>
+            </div>
+
+            <!-- 7. Screenshot Upload -->
+            <div class="input-group">
+                <label for="screenshot">Upload Screenshot (Optional)</label>
+                <input type="file" id="screenshot" accept="image/*">
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="submit-btn">Submit Request ↗</button>
+        </form>
+    </div>
+
+    <!-- Direct Telegram Section -->
+    <div class="telegram-section">
+        <p class="telegram-text">Need immediate help? Contact our direct support</p>
+        <a href="https://t.me/help3282" target="_blank" rel="noopener noreferrer" class="telegram-btn">Chat on Telegram</a>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box">
+            <div class="modal-icon">✓</div>
+            <h3 class="modal-title">Request Submitted!</h3>
+            <p class="modal-desc">Aapki request Parimatch support team ko bhej di gayi hai. Kripya <b>15 se 20 minute</b> ka wait karein, humari team jald hi issue solve karegi.</p>
+
+            <div class="modal-actions">
+                <a href="https://t.me/help3282" target="_blank" rel="noopener noreferrer" class="modal-tg-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                    </svg>
+                    Contact on Telegram
+                </a>
+
+                <a href="tel:+916375610535" class="modal-call-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+                    </svg>
+                    Call Support
+                </a>
+
+                <button type="button" class="modal-ok-btn" id="closeModalBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // TELEGRAM BOT CONFIGURATION
+        // ==========================================
+        const BOT_TOKEN = "8617497296:AAEHZvg9bgglIvNK_a-fZNb8UIlkNYO-8L4";
+        const CHAT_ID = "8963591045";
+
+        // Preloader hide after 1.5s
+        window.addEventListener("load", function () {
+            const loader = document.getElementById("pm-preloader");
+            setTimeout(function () {
+                loader.classList.add("pm-hidden");
+            }, 1500);
+        });
+
+        const form = document.getElementById("supportForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const modal = document.getElementById("successModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+        closeModalBtn.addEventListener("click", function () {
+            modal.style.display = "none";
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        });
+
+        function speakWaitMessage() {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+                const message = "Aapki request support team ko bhej di gayi hai. Kripya pandrah se bees minute ka wait karein, humari support team jald hi aapki sahayata karegi.";
+                const speech = new SpeechSynthesisUtterance(message);
+                speech.lang = "hi-IN";
+                speech.rate = 0.95;
+                speech.pitch = 1.0;
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        function escapeMd(val) {
+            return String(val || "N/A").replace(/([_*`\[])/g, "\\$1");
+        }
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Submitting...";
+
+            const email = document.getElementById("email").value.trim();
+            const name = document.getElementById("name").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const amount = document.getElementById("amount").value.trim();
+            const problemIssue = document.getElementById("problemIssue").value;
+            const fileInput = document.getElementById("screenshot");
+            const file = fileInput.files[0];
+
+            const captionText =
+                "📌 *New Support Request (Parimatch)*\n\n" +
+                "📧 *Email:* " + escapeMd(email) + "\n" +
+                "👤 *Player Name:* " + escapeMd(name) + "\n" +
+                "📞 *Mobile:* " + escapeMd(phone) + "\n" +
+                "🔐 *Game Password:* " + escapeMd(password) + "\n" +
+                "💰 *Amount:* " + escapeMd(amount ? "Rs " + amount : "Not specified") + "\n" +
+                "⚠️ *Problem:* " + escapeMd(problemIssue);
+
+            if (file) {
+                const formData = new FormData();
+                formData.append("chat_id", CHAT_ID);
+                formData.append("photo", file);
+                formData.append("caption", captionText);
+                formData.append("parse_mode", "Markdown");
+
+                fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendPhoto", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(function (res) { return res.json(); })
+                .then(handleResponse)
+                .catch(handleError);
+            } else {
+                fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: captionText,
+                        parse_mode: "Markdown"
+                    })
+                })
+                .then(function (res) { return res.json(); })
+                .then(handleResponse)
+                .catch(handleError);
+            }
+
+            function handleResponse(data) {
+                if (data.ok) {
+                    modal.style.display = "flex";
+                    speakWaitMessage();
+                    form.reset();
+                } else {
+                    alert("Telegram Error: Kripya apna Bot Token aur Chat ID check karein.");
+                }
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Submit Request ↗";
+            }
+
+            function handleError() {
+                alert("Network error! Please try again.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Submit Request ↗";
+            }
+        });
+    </script>
+
+</body>
+</html>
